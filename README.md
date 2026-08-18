@@ -1,31 +1,62 @@
 # IT Worklog
 
-ระบบบันทึกงานประจำวันของฝ่าย IT พร้อม Project Tracking, IT Stock และ Reports
+Production foundation สำหรับระบบงาน IT ภายในขอบเขตที่กำหนด: Daily IT Worklog, Project Management, IT Stock / Inventory, Reports และ Users/Roles/Master Data
 
-## MVP
+## Architecture
 
-- Dashboard สรุปงาน โปรเจกต์ และ Stock ต่ำ
-- Worklog CRUD พร้อม validation
-- Project CRUD และติดตามความคืบหน้า
-- Stock Item และ Stock Movement
-- ป้องกันการเบิกเกินจำนวนคงเหลือ
-- Reports และ Export CSV
-- User และ Master Data views
-- บันทึกข้อมูลใน Local Storage
-- Responsive UI
+- Frontend: React + Vite ที่ root
+- Backend: NestJS ใน `apps/api`
+- Database: PostgreSQL 16
+- ORM: Prisma
+- Authentication: JWT ใน HttpOnly cookie
+- Roles: `ADMIN`, `IT_MANAGER`, `IT_STAFF`, `VIEWER`
 
-## เริ่มต้นใช้งาน
+## Setup
+
+ต้องมี Node.js, npm และ Docker Desktop จากนั้น:
 
 ```bash
 npm install
+copy .env.example .env
+docker compose up -d postgres
+npm run prisma:generate
+npm run prisma:migrate -- --name init
+npm run prisma:seed
+```
+
+แก้ `JWT_SECRET` และ `SEED_ADMIN_PASSWORD` ใน `.env` ก่อน migrate/seed ห้าม commit ไฟล์ `.env`
+
+## Run
+
+เปิดสอง terminal:
+
+```bash
+npm run dev:api
 npm run dev
 ```
 
-Production build:
+- Frontend: `http://localhost:5173`
+- Backend health: `http://localhost:3000/api/health`
+- Seed admin: `admin@itworklog.local` และรหัสผ่านจาก `SEED_ADMIN_PASSWORD`
+
+## Verification
 
 ```bash
+npm test
+npm run test:api
 npm run build
-npm run preview
+npm run build:api
+npm audit --omit=dev
 ```
 
-เวอร์ชันนี้เป็น Frontend MVP ที่ใช้ Local Storage เพื่อทดลอง workflow ได้ทันที การเชื่อม Backend API, PostgreSQL และ Server Authentication เป็น Production Foundation ถัดไปตาม Technical Design
+## API modules
+
+- `/api/auth`
+- `/api/users`
+- `/api/worklogs`
+- `/api/projects`
+- `/api/stock`
+- `/api/reports`
+- `/api/master-data`
+
+ข้อมูล generated และข้อมูลลับ เช่น `node_modules`, `dist`, `.env` และ database volume ไม่ถูกเก็บใน Git
