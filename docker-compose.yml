@@ -1,0 +1,12 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: itworklog
+      POSTGRES_PASSWORD: itworklog
+      POSTGRES_DB: itworklog
+    ports: ["5432:5432"]
+    volumes: ["itworklog-postgres:/var/lib/postgresql/data"]
+volumes:
+  itworklog-postgres:
