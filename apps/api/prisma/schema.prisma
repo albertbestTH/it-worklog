@@ -1,0 +1,10 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+enum Role { ADMIN IT_MANAGER IT_STAFF VIEWER }
+enum WorklogStatus { DRAFT IN_PROGRESS COMPLETED CANCELLED }
+model User { id String @id @default(cuid()) name String email String @unique passwordHash String role Role @default(IT_STAFF) department String? site String? active Boolean @default(true) createdAt DateTime @default(now()) worklogs Worklog[] projects Project[] }
+model Worklog { id String @id @default(cuid()) workDate DateTime title String description String category String status WorklogStatus @default(DRAFT) priority String assigneeId String? assignee User? projectId String? project Project? startedAt DateTime? completedAt DateTime? resolution String? createdAt DateTime @default(now()) }
+model Project { id String @id @default(cuid()) code String @unique name String description String? ownerId String? owner User? startDate DateTime dueDate DateTime status String priority String progress Int @default(0) worklogs Worklog[] }
+model StockItem { id String @id @default(cuid()) itemCode String @unique name String category String brand String? model String? unit String quantity Int @default(0) reorderPoint Int @default(0) location String movements StockMovement[] }
+model StockMovement { id String @id @default(cuid()) stockItemId String stockItem StockItem @relation(fields:[stockItemId],references:[id]) type String quantity Int balanceAfter Int recipientName String? reason String? performedById String? createdAt DateTime @default(now()) }
+model MasterData { id String @id @default(cuid()) type String value String active Boolean @default(true) @@unique([type,value]) }
